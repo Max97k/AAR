@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.spotless)
+    alias(libs.plugins.licensee)
+    alias(libs.plugins.cyclonedx.bom)
 }
 
 android {
@@ -110,4 +113,41 @@ dependencies {
     testImplementation(libs.androidx.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+}
+
+spotless {
+    kotlin {
+        target("src/**/*.kt")
+        licenseHeaderFile(rootProject.file("spotless/copyright.kt"))
+    }
+}
+
+licensee {
+    allow("Apache-2.0")
+    allow("BSD-3-Clause")
+    bundleAndroidAsset = true
+}
+
+tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
+    includeConfigs = listOf("releaseRuntimeClasspath")
+    projectType = org.cyclonedx.model.Component.Type.APPLICATION
+    componentGroup = "com.max97k"
+    componentName = "aar"
+    componentVersion = android.defaultConfig.versionName
+    componentDescription = "Accessibility Auto-Reader (AAR) — Privacy-first Android Accessibility screen reader & auto-scroller"
+    organizationalEntity = org.cyclonedx.model.OrganizationalEntity().apply {
+        name = "Max97k"
+        urls = listOf("https://github.com/Max97k/AAR")
+    }
+    licenseChoice = org.cyclonedx.model.LicenseChoice().apply {
+        addLicense(
+            org.cyclonedx.model.License().apply {
+                id = "MIT"
+                url = "https://opensource.org/licenses/MIT"
+            }
+        )
+    }
+    includeLicenseText = false
+    jsonOutput = layout.buildDirectory.file("reports/sbom.json")
+    xmlOutput.unsetConvention()
 }

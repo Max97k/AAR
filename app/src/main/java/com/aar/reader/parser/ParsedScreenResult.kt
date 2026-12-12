@@ -1,3 +1,5 @@
+// Copyright 2026 Max97k
+// SPDX-License-Identifier: MIT
 package com.aar.reader.parser
 
 import android.view.accessibility.AccessibilityNodeInfo

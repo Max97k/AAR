@@ -1,3 +1,5 @@
+// Copyright 2026 Max97k
+// SPDX-License-Identifier: MIT
 package com.aar.reader.ui.theme
 
 import androidx.compose.material3.Typography

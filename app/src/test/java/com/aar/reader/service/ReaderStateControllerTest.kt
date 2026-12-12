@@ -1,3 +1,5 @@
+// Copyright 2026 Max97k
+// SPDX-License-Identifier: MIT
 package com.aar.reader.service
 
 import com.aar.reader.service.model.ReaderState

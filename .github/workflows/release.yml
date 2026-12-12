@@ -63,6 +63,9 @@ jobs:
             echo "KEY_PASSWORD=android" >> $GITHUB_ENV
           fi
 
+      - name: Check SPDX, Licenses, and Generate SBOM
+        run: ./gradlew :app:spotlessCheck :app:licenseeAndroidRelease :app:cyclonedxDirectBom
+
       - name: Build Release APK & Bundle
         run: ./gradlew assembleRelease bundleRelease
 
@@ -79,6 +82,11 @@ jobs:
           # Create branded APK copy for easier identification
           cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/AAR-${TAG}.apk"
 
+          mkdir -p release-assets
+          cp app/build/reports/sbom.json "release-assets/aar-${TAG}-sbom.cdx.json"
+          cp app/build/reports/licensee/androidRelease/artifacts.json "release-assets/aar-${TAG}-licenses.json"
+          (cd release-assets && sha256sum "aar-${TAG}-sbom.cdx.json" "aar-${TAG}-licenses.json" > "aar-${TAG}-SHA256SUMS.txt")
+
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -86,6 +94,7 @@ jobs:
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/app-release.aab
+            release-assets/*
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -97,5 +106,8 @@ jobs:
             app/build/outputs/apk/release/AAR-${{ steps.release_info.outputs.tag }}.apk
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
+            release-assets/aar-${{ steps.release_info.outputs.tag }}-sbom.cdx.json
+            release-assets/aar-${{ steps.release_info.outputs.tag }}-licenses.json
+            release-assets/aar-${{ steps.release_info.outputs.tag }}-SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
