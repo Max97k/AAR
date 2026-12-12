@@ -88,7 +88,7 @@ jobs:
           (cd release-assets && sha256sum "aar-${TAG}-sbom.cdx.json" "aar-${TAG}-licenses.json" > "aar-${TAG}-SHA256SUMS.txt")
 
       - name: Upload Release Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-binaries-${{ steps.release_info.outputs.tag }}
           path: |
